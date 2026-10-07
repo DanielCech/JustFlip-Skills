@@ -263,7 +263,7 @@ The app picks a side's layout from its content; there is no layout field.
 | Text + picture | image + longer text | text first, the image squeezed into what is left — **avoid** |
 | Diagram | one ```` ```mermaid ```` block | the diagram fills the card |
 
-Every side has a "…" button that opens its full content; a side with a large
+Every side has a "…" button that opens its full content (labelled "… More" next to ZOOM); a side with a large
 image (≥ 512 px on its longest edge) or a diagram also gets a ZOOM button, and
 tapping a picture in the full-content sheet opens it full screen. Zooming is a
 fallback, not a layout: author so the card reads without it — Picture or
