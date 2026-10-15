@@ -45,6 +45,10 @@ Read [reference.md](reference.md) and [interest_icons.md](interest_icons.md) bef
      of small in the corner of an empty card.
    - `::: center` is the same centring at body size.
    - Never for a sentence, a definition or anything with more than a few words.
+   - **Never for maths.** Hero enlarges text but leaves formulas at body size. A
+     side that is only a formula goes in a block-math fence (`$$` on its own line
+     before and after) — it renders centred and about 1.6× larger, so a short
+     formula no longer sits small at the edge of an empty card.
 9. Choose a visual only when the picture *is* the knowledge — a process, a state
    machine, a message exchange, a geometric figure, a schematic. Use a Mermaid
    diagram when one of the supported families fits and stays card-sized;
@@ -82,6 +86,14 @@ The app renders math directly from LaTeX in card text.
 - Inline math with spoken text: `$<latex>${<spoken form>}`
 - Block math: `$$<latex>$$` on its own lines
 - Block math with spoken text: `{<spoken form>}` immediately after the closing `$$`
+- A side that is **only** a formula: always block math, never inline `$…$` and never
+  `::: hero` — block math is what renders it centred and enlarged:
+
+```markdown
+$$
+(a+b)^2 = ?
+$$
+```
 
 Do not generate math images.
 
@@ -184,7 +196,8 @@ in card text, never images.
 ## Display blocks
 
 A block fenced with `:::` is presented differently from body text. Content inside
-parses normally, so hints, emphasis and math still work.
+parses normally, so hints and emphasis still work. Maths inside one stays at body
+size — for a formula-only side use block math instead (see Math content).
 
 ```markdown
 ::: hero
@@ -200,6 +213,8 @@ parses normally, so hints, emphasis and math still work.
 Rules:
 
 - One subject per block. A hero block holding a sentence defeats the purpose.
+- Not for formulas: `::: hero` around `$…$` enlarges the surrounding text but not
+  the formula. Use a `$$` block.
 - Put explanatory notes **outside** the block so they stay body text:
 
 ```markdown

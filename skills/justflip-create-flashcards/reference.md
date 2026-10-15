@@ -133,6 +133,9 @@ The app renders LaTeX directly from card text.
 - Inline math with spoken text: `$<latex>${<spoken form>}`
 - Block math: `$$<latex>$$` on dedicated lines
 - Block math with spoken text: put `{<spoken form>}` immediately after the closing `$$`
+- Block math renders centred at ~1.6× body size and shrinks to the card width if
+  too wide. Use it for any side that is only a formula — inline `$…$` stays body
+  size and left-aligned, which leaves a short formula small on an empty card.
 
 Do **not** generate math images.
 
@@ -219,12 +222,14 @@ inline rules.
 
 | Style | Rendering | Use for |
 | --- | --- | --- |
-| `hero` | ~4× body size, centred | A side that **is** a glyph, symbol or single short word being recognised |
+| `hero` | ~4× body size, centred | A side that **is** a glyph, symbol or single short word being recognised — not a formula |
 | `center` | body size, centred | Short answers, captions |
 
 - The style name is case-insensitive; `centre` is accepted for `center`.
 - Blank lines inside a block split it into several paragraphs, all keeping the style.
 - Notes belong **outside** the block so they stay body text.
+- Hero scales text only: inline math (`$…$`) inside it stays at body size, so a
+  formula-only side belongs in a `$$` block, not in `::: hero`.
 - An unrecognised style renders as an ordinary paragraph, and an unterminated block
   keeps its content — so neither loses the author's text.
 - Presentation only: `plainText`, search, export and the speech projection are
