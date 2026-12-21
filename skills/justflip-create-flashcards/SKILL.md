@@ -62,6 +62,7 @@ Read [reference.md](reference.md) and [interest_icons.md](interest_icons.md) bef
 12. Default to `version: "1"` for the public content-creation format used by the current app spec and tests.
 13. Do not generate UUID fields, timestamps, SRS/review-history payloads, or the full exchange / backup schema unless the user explicitly asks for the backup format. (The per-card `progress` field on progress trackers is fine — see below.)
 14. **Progress trackers are a JustFlip Pro feature — never emit them by default.** Emit cards with `"kind": "progressTracker"` (where `q` is the tracker name, `a` an optional one-line description, `progress` the starting completion 0–100; omit for 0) only after explicit confirmation: if the user directly asks for progress/practice tracking, proceed; if the material merely suggests it (a setlist, exercise plan, technique checklist), ask first and mention that trackers require JustFlip Pro, offering plain flashcards as the alternative. When a delivered deck contains trackers, note in the summary that managing them in the app requires JustFlip Pro. Trackers never enter review sessions; keep them plain text (no media, TTS, LaTeX, or code). Mixing flashcards and trackers in one deck is fine. Details in [reference.md](reference.md).
+15. **Trackers for a book or course** (reading + practice through chapters): one interest per book, one deck per chapter (`"06 · Chapter title"`), a reading tracker first, then practice trackers in book order. Every tracker title starts with the book's section number and, for items of an exercise box, the task number (`"6.9 · Úkol 1: …"`); every description starts with the printed page (`"s. 35, Cvičení · …"`). Take section and page numbers from the final PDF, not from sources. Follow [reference.md → Tracking progress through a book or course](reference.md#tracking-progress-through-a-book-or-course).
 
 ## Card quality rules
 
@@ -358,6 +359,10 @@ Create a set of flashcards from the series '100 days of SwiftUI' https://www.hac
 
 ```text
 Create a set of flashcards from the CSV file `czech-verbs.csv`. Use the `question` column for the front, `answer` for the back, group rows by the `deck` column, and generate a JustFlip `.flashcards` file.
+```
+
+```text
+Create JustFlip progress trackers for my guitar method book `Guitar Method.pdf` so I can track reading each chapter and practising its exercises. Match the book's chapter, section and page numbering.
 ```
 
 ```text

@@ -104,6 +104,76 @@ goals) rather than recall.
   flashcards and trackers in one deck is fine.
 - On re-import, an existing tracker's stored progress is preserved — the file's
   `progress` value only seeds newly created trackers.
+- Re-import matches decks by name and cards by their exact `q` **and** `a`. Renaming
+  a tracker (or editing its description) therefore imports it as a new card next
+  to the old one, and its progress does not carry over. When regenerating a deck
+  the user has already imported, tell them to delete the old interest first.
+
+### Tracking progress through a book or course
+
+When the user wants to track reading and practice through a book (method book,
+textbook, course with chapters), the user must be able to find every tracker in
+the book. **Mirror the book's own structure and numbering.**
+
+Structure:
+
+- One interest per book; `interest` = the book title. One deck per chapter, in book
+  order, named `"NN · Chapter title"` with the two-digit chapter number
+  (`"06 · Levá ruka"`).
+- Appendices that contain practice material (drills, groove library, repertoire)
+  get their own deck `"A · Title"`. Purely reference appendices (cheat sheet,
+  glossary, blank diagrams) share one final deck (`"Appendices"` in the book's
+  language, e.g. `"Přílohy"`) with one tracker each, `q` = `"A · Title"`.
+- First card of every chapter deck is a reading tracker: `q` = `"6 · Read chapter"`
+  in the book's language (`"6 · Čtení kapitoly"`), `a` = page range and main
+  section topics (`"p. 30–35 · Hand position · Shifts · Ghost notes"`).
+- Then the practice trackers **in book order** (page → section → task): named
+  exercises, pieces/etudes/songs, grooves, metronome drills, tasks from exercise
+  boxes, one tracker per week of a multi-week plan, one tracker per daily routine.
+- Sidebars (tips, warnings, summaries, theory boxes, listening notes) are reading,
+  not trackers. A task that only restates a named exercise is folded into that
+  exercise's description, not duplicated.
+
+Numbering in `q` (≤ ~50 characters):
+
+- Prefix with the number of the book section the item is printed in:
+  `"7.7 · Groove 3: octave funk in G"`. Before the first section, use the chapter
+  number. Appendix sections: `"B.2 · …"`.
+- Items of a task box (end-of-chapter "Exercises" box and similar lists): the
+  section the box follows plus the task's position in the box —
+  `"6.9 · Task 1: Finger pressure test"` (Czech: `"6.9 · Úkol 1: Test síly prstů"`).
+  Several tasks merged into one tracker: `"Task 1–2"`. Gaps in the numbering are
+  fine when tasks were folded into named exercises.
+- An item that already has its own number in the book (`Exercise 5.3`, `Etude 2`,
+  `Drill 12`, `Week 3`, `Step 4`) keeps it after the section prefix; the box and task
+  number then go into the description. A checklist or worksheet covering a whole
+  box is one tracker without a task number.
+
+Description `a` (≤ ~160 characters, one line): start with the **printed** page
+number and, if the item is in a box, the box label — `"p. 35, Exercises · …"`
+(Czech: `"s. 35, Cvičení · …"`, `"s. 39, rámeček Oktávy, úkol 1 · …"`) — then the
+concrete goal: tempo, key, time, "done when" criterion.
+
+Locate every tracker in the **final PDF / printed book**, not in sources or
+paraphrases: `pdftotext -layout` gives one page per form feed with the printed page
+number in the footer, running headers name the chapter, and numbered section
+headings start at column 0. Source files (LaTeX, Markdown) are fine for drafting
+the list of trackers, but section and page numbers must match what the reader sees.
+For a long book, draft the trackers first, then do a separate pass that maps each
+tracker to section, page, box and task, and apply the numbering from that map in
+one script so the format stays consistent. Every tracker must be found; report any
+that are not.
+
+```json
+{
+  "deck": "06 · Levá ruka",
+  "cards": [
+    { "q": "6 · Čtení kapitoly", "a": "s. 30–35 · Postoj ruky · Simandl · Ghost notes", "kind": "progressTracker" },
+    { "q": "6.3 · Chromatika 1–2–3–4", "a": "s. 31 · 60 BPM, osminy · pak permutace", "kind": "progressTracker" },
+    { "q": "6.9 · Úkol 1: Test síly prstů", "a": "s. 35, Cvičení · Povoluj tlak, dokud tón nedrnčí", "kind": "progressTracker" }
+  ]
+}
+```
 
 ## Language tags
 
