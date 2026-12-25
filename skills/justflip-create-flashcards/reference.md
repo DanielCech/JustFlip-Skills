@@ -37,6 +37,11 @@ Choose it from [interest_icons.md](interest_icons.md), using the exact symbol
 name. The app applies it only when the imported interest has no icon yet, so a
 user’s existing choice is preserved on re-import.
 
+### Interest link
+
+`interest_link` is an optional top-level link for the interest: the document or
+web page the whole interest comes from. See [Links](#links).
+
 ## Multi-deck JSON
 
 ```json
@@ -64,6 +69,7 @@ user’s existing choice is preserved on re-import.
 
 - `deck`: required deck name
 - `deck_icon`: optional SF Symbol name
+- `deck_link`: optional link for the deck, see [Links](#links)
 - `deck_q_lang`: default BCP 47 language tag for questions
 - `deck_a_lang`: default BCP 47 language tag for answers
 
@@ -80,8 +86,66 @@ user’s existing choice is preserved on re-import.
 - `magnifier`: optional Bool, default `true` — `false` hides the ZOOM action for this card's photos (e.g. when enlarging would give the answer away)
 - `kind`: optional card kind — `"standard"` (default) or `"progressTracker"` (alias key: `type`)
 - `progress`: optional, progress trackers only — starting completion, 0–100 (a value ≤ 1 is read as a 0…1 fraction); omitted means 0
+- `link`: optional link for the card (any kind, trackers included), see [Links](#links)
 
 At least one of `q` or `a` should be present.
+
+## Links
+
+A link says where an interest, a deck or a card comes from. The learner follows
+it with *Open Link* in the item's menu (in a review: the paperclip beside Ask AI,
+once the card is turned over). A PDF opens inside the app at the linked page; a
+web address opens in the in-app browser. Links are free and optional.
+
+A link is one line of text in one of four forms:
+
+| Form | Example | Meaning |
+|---|---|---|
+| web address | `https://example.com/chapter-2` | must start with `https://` |
+| document | `Guitar Method.pdf` | a PDF by **file name only** — no folder, no path |
+| document and page | `Guitar Method.pdf#page=14` | the page **printed** as 14 |
+| place alone | `#page=14` | page 14 of the link above it |
+
+- Keys: top-level `interest_link`, per-deck `deck_link`, per-card `link`
+  (an image-occlusion group takes one `link` for all its cards).
+- A place alone takes the rest from above: a card's from its deck's link, and when
+  the deck has none or only a place, from the interest's. Name the document once,
+  on the interest; put `#page=N` on decks and cards.
+- Only a place is inherited. A card without `link` has no link, whatever its deck
+  and interest have — give every card a `link` when its page is known.
+- Pages are the printed page numbers (`#page=14`, `#page=xii`), not the PDF's
+  page index. The app finds the printed number through the PDF's page labels and
+  falls back to counting from the first page when the PDF has none. Check with
+  `pdfinfo` / a viewer whether the PDF carries page labels; if it does not and
+  its front matter shifts the numbering, tell the user.
+- The document is never packed into the file and never copied into the app. The
+  learner keeps it in iCloud Drive or on the device, and the first time a link is
+  followed the app asks for the folder that holds it. The file name in the link
+  must match the real file name exactly (case and accents aside).
+- On re-import, a link in the file replaces the one in the app; a missing or
+  blank link keeps what the app has. So adding links to an already imported deck
+  is a plain re-import — as long as `q` and `a` are unchanged.
+- Text in any other form is kept but cannot be followed. Do not put prose,
+  several addresses or `http://` addresses in a link.
+
+```json
+{
+  "format": "flashcard-content",
+  "version": "1",
+  "interest": "Guitar Method",
+  "interest_link": "Guitar Method.pdf",
+  "decks": [
+    {
+      "deck": "06 · Left hand",
+      "deck_link": "#page=30",
+      "cards": [
+        { "q": "What is the one-finger-per-fret rule?", "a": "Each finger covers one fret of a four-fret span.", "link": "#page=31" },
+        { "q": "6.3 · Chromatic 1–2–3–4", "a": "p. 31 · 60 BPM, eighth notes", "kind": "progressTracker", "link": "#page=31" }
+      ]
+    }
+  ]
+}
+```
 
 ## Progress trackers
 
@@ -154,6 +218,14 @@ number and, if the item is in a box, the box label — `"p. 35, Exercises · …
 (Czech: `"s. 35, Cvičení · …"`, `"s. 39, rámeček Oktávy, úkol 1 · …"`) — then the
 concrete goal: tempo, key, time, "done when" criterion.
 
+Links: set `interest_link` to the book's PDF file name, each chapter deck's
+`deck_link` to `#page=<first page of the chapter>`, and every tracker's `link` to
+`#page=<the page its description starts with>` (see [Links](#links)). The page in
+the link and the page in the description are always the same printed number.
+For a deck that already follows this recipe, `scripts/add_book_links.py
+"<deck>.flashcards" "<Book>.pdf"` derives all three from the descriptions and
+changes nothing else, so the user can re-import the file over the deck they have.
+
 Locate every tracker in the **final PDF / printed book**, not in sources or
 paraphrases: `pdftotext -layout` gives one page per form feed with the printed page
 number in the footer, running headers name the chapter, and numbered section
@@ -167,10 +239,11 @@ that are not.
 ```json
 {
   "deck": "06 · Levá ruka",
+  "deck_link": "#page=30",
   "cards": [
-    { "q": "6 · Čtení kapitoly", "a": "s. 30–35 · Postoj ruky · Simandl · Ghost notes", "kind": "progressTracker" },
-    { "q": "6.3 · Chromatika 1–2–3–4", "a": "s. 31 · 60 BPM, osminy · pak permutace", "kind": "progressTracker" },
-    { "q": "6.9 · Úkol 1: Test síly prstů", "a": "s. 35, Cvičení · Povoluj tlak, dokud tón nedrnčí", "kind": "progressTracker" }
+    { "q": "6 · Čtení kapitoly", "a": "s. 30–35 · Postoj ruky · Simandl · Ghost notes", "kind": "progressTracker", "link": "#page=30" },
+    { "q": "6.3 · Chromatika 1–2–3–4", "a": "s. 31 · 60 BPM, osminy · pak permutace", "kind": "progressTracker", "link": "#page=31" },
+    { "q": "6.9 · Úkol 1: Test síly prstů", "a": "s. 35, Cvičení · Povoluj tlak, dokud tón nedrnčí", "kind": "progressTracker", "link": "#page=35" }
   ]
 }
 ```

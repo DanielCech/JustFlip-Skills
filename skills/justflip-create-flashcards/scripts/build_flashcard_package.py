@@ -54,12 +54,76 @@ def get_decks(payload: Dict) -> List[Dict]:
         return [{
             "deck": payload["deck"],
             "deck_icon": payload.get("deck_icon"),
+            "deck_link": payload.get("deck_link"),
             "deck_q_lang": payload.get("deck_q_lang"),
             "deck_a_lang": payload.get("deck_a_lang"),
             "cards": payload["cards"],
         }]
 
     raise SystemExit("Provide either 'deck' + 'cards' or a non-empty 'decks' array.")
+
+
+LINK_PLACE = re.compile(r"#\S+")
+LINK_PAGE = re.compile(r"#page=[0-9A-Za-z]+")
+
+
+def link_kind(value: object, where: str) -> Optional[str]:
+    """'web', 'document' or 'place' for a link the app can follow; None when absent.
+
+    Mirrors the app: `https://…`, `Name.pdf`, `Name.pdf#page=N`, or `#page=N` alone.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise SystemExit(f"{where}: a link must be a string.")
+    text = value.strip()
+    if not text:
+        return None
+    if "\n" in text:
+        raise SystemExit(f"{where}: a link is one line of text.")
+    if text.startswith("#"):
+        if not LINK_PLACE.fullmatch(text):
+            raise SystemExit(f"{where}: '{text}' is not a place — use '#page=14'.")
+        if not LINK_PAGE.fullmatch(text):
+            warn(f"{where}: place '{text}' is not '#page=N'; a document opens at its first page.")
+        return "place"
+    if text.lower().startswith("https://"):
+        if not re.fullmatch(r"https://[^\s/]+\.[^\s/]+(/\S*)?", text, flags=re.I):
+            raise SystemExit(f"{where}: '{text}' is not a complete https:// address.")
+        return "web"
+    if text.lower().startswith("http://"):
+        raise SystemExit(f"{where}: links must use https:// ({text}).")
+    name, _, place = text.partition("#")
+    if not name.lower().endswith(".pdf"):
+        raise SystemExit(
+            f"{where}: '{text}' is not a link the app can follow — use an https:// address, "
+            "a PDF file name, or '#page=N'."
+        )
+    if "/" in name or "\\" in name:
+        raise SystemExit(f"{where}: name the document by file name only, without a folder ({name}).")
+    if place and not LINK_PAGE.fullmatch("#" + place):
+        warn(f"{where}: place '#{place}' is not '#page=N'; the document opens at its first page.")
+    return "document"
+
+
+def validate_links(payload: Dict) -> None:
+    interest_kind = link_kind(payload.get("interest_link"), "interest_link")
+    if interest_kind == "place":
+        raise SystemExit("interest_link: an interest has nothing above it — name the document or the address.")
+    for deck in get_decks(payload):
+        name = deck.get("deck")
+        deck_kind = link_kind(deck.get("deck_link"), f"deck_link of deck '{name}'")
+        has_target_above = interest_kind is not None or deck_kind in ("web", "document")
+        if deck_kind == "place" and interest_kind is None:
+            raise SystemExit(f"deck_link of deck '{name}': '#…' needs an interest_link to point into.")
+        cards = deck.get("cards") if isinstance(deck.get("cards"), list) else []
+        groups = deck.get("image_occlusion_groups") if isinstance(deck.get("image_occlusion_groups"), list) else []
+        for index, item in enumerate(list(cards) + list(groups), start=1):
+            if not isinstance(item, dict):
+                continue
+            where = f"link of card {index} in deck '{name}'"
+            if link_kind(item.get("link"), where) == "place" and not has_target_above:
+                raise SystemExit(f"{where}: '#…' needs a deck_link or interest_link that names the document.")
 
 
 def validate_media_name(filename: str) -> None:
@@ -287,6 +351,7 @@ def main() -> None:
 
     payload = load_payload(content_path)
     media_refs = collect_media(payload)
+    validate_links(payload)
     has_media = any(media_refs.values())
 
     if has_media and media_root is None:

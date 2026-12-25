@@ -58,5 +58,6 @@ Create flashcards explaining the TCP handshake and HTTP caching. Use small diagr
 - `reference.md` — format details
 - `interest_icons.md` — curated SF Symbols available for interest icons
 - `scripts/csv_to_flashcard.py` — delimited text → content JSON
-- `scripts/build_flashcard_package.py` — validate/package JSON into `.flashcards` or `.flashcards.zip` (also checks diagram sides and rejects SVG media)
+- `scripts/build_flashcard_package.py` — validate/package JSON into `.flashcards` or `.flashcards.zip` (also checks diagram sides and links, and rejects SVG media)
+- `scripts/add_book_links.py` — add `interest_link`, `deck_link` and card `link` to a book deck from the printed pages in its descriptions
 - `scripts/svg_to_png.sh` — render an SVG figure to a 1200 px PNG on a white plate

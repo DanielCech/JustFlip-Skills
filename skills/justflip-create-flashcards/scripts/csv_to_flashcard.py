@@ -19,6 +19,7 @@ FIELD_ALIASES = {
     "deck": ["deck", "deck_name", "category", "section", "group"],
     "kind": ["kind", "type", "card_type"],
     "progress": ["progress", "completion"],
+    "link": ["link", "source", "source_link", "url"],
 }
 
 KIND_ALIASES = {
@@ -48,6 +49,10 @@ def parse_args() -> argparse.Namespace:
         "--interest-icon",
         help="SF Symbol name for the interest (see interest_icons.md)",
     )
+    parser.add_argument(
+        "--interest-link",
+        help="Link for the interest: a PDF file name or an https:// address (see reference.md, Links)",
+    )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--deck", help="Single deck name")
     group.add_argument("--deck-col", help="Column used to group rows into decks")
@@ -60,6 +65,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--question-col", help="Question column name")
     parser.add_argument("--answer-col", help="Answer column name")
     parser.add_argument("--note-col", help="Note column name")
+    parser.add_argument("--link-col", help="Link column name")
     parser.add_argument("--q-image-col", help="Question image filename column name")
     parser.add_argument("--q-audio-col", help="Question audio filename column name")
     parser.add_argument("--q-pdf-col", help="Question PDF filename column name")
@@ -128,6 +134,7 @@ def row_to_card(
         "a_image",
         "a_audio",
         "a_pdf",
+        "link",
     ]:
         column = field_map[field_name]
         if column is None:
@@ -194,6 +201,7 @@ def main() -> None:
             "a_pdf": resolve_column("a_pdf", headers, args.a_pdf_col),
             "kind": resolve_column("kind", headers, args.kind_col),
             "progress": resolve_column("progress", headers, args.progress_col),
+            "link": resolve_column("link", headers, args.link_col),
         }
 
         if field_map["q"] is None and field_map["a"] is None:
@@ -225,6 +233,7 @@ def main() -> None:
             "version": "1",
             "interest": args.interest,
             **({"interest_icon": args.interest_icon} if args.interest_icon else {}),
+            **({"interest_link": args.interest_link} if args.interest_link else {}),
             "decks": [
                 {
                     "deck": deck_name,
@@ -242,6 +251,7 @@ def main() -> None:
             "version": "1",
             "interest": args.interest,
             **({"interest_icon": args.interest_icon} if args.interest_icon else {}),
+            **({"interest_link": args.interest_link} if args.interest_link else {}),
             "deck": deck_name,
             **({"deck_q_lang": args.deck_q_lang} if args.deck_q_lang else {}),
             **({"deck_a_lang": args.deck_a_lang} if args.deck_a_lang else {}),
